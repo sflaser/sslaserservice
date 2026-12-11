@@ -4,7 +4,7 @@
 
 <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Recursos de Reparación Láser | Sky Fire Laser</title>
+  <title>Recursos de Reparación Láser | skyfirelaser</title>
   <meta name="description" content="Guías de mantenimiento, notas de aplicación y recursos de compra para reparación láser, componentes, repuestos y proyectos de fotónica personalizada.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://www.sslaserservice.com/es/resources">
@@ -445,9 +445,9 @@
   "@graph": [
     {
       "@type": "WebPage",
-      "@id": "https://www.sslaserservice.com/resources#webpage",
-      "url": "https://www.sslaserservice.com/resources",
-      "name": "Resources",
+      "@id": "https://www.sslaserservice.com/es/resources#webpage",
+      "url": "https://www.sslaserservice.com/es/resources",
+      "name": "Recursos de reparación láser",
       "description": "Guías de mantenimiento, notas de aplicación y recursos de compra para reparación láser, componentes, repuestos y proyectos de fotónica personalizada.",
       "isPartOf": {
         "@id": "https://www.sslaserservice.com/#website"
@@ -459,42 +459,42 @@
     },
     {
       "@type": "BreadcrumbList",
-      "@id": "https://www.sslaserservice.com/resources#breadcrumb",
+      "@id": "https://www.sslaserservice.com/es/resources#breadcrumb",
       "itemListElement": [
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Home",
-          "item": "https://www.sslaserservice.com/"
+          "name": "Inicio",
+          "item": "https://www.sslaserservice.com/es/"
         },
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Resources",
-          "item": "https://www.sslaserservice.com/resources"
+          "name": "Recursos",
+          "item": "https://www.sslaserservice.com/es/resources"
         }
       ]
     },
     {
       "@type": "CollectionPage",
-      "@id": "https://www.sslaserservice.com/resources#collection",
-      "name": "Resources",
+      "@id": "https://www.sslaserservice.com/es/resources#collection",
+      "name": "Recursos de reparación láser",
       "description": "Guías de mantenimiento, notas de aplicación y recursos de compra para reparación láser, componentes, repuestos y proyectos de fotónica personalizada.",
-      "url": "https://www.sslaserservice.com/resources",
+      "url": "https://www.sslaserservice.com/es/resources",
       "publisher": {
         "@id": "https://www.sslaserservice.com/#organization"
-      }
+      },
+      "inLanguage": "es"
     }
   ]
 }
   </script>
+  <link rel="stylesheet" href="/assets/css/resources-navigation.css?v=20261204">
 </head>
-<body>
+<body class="resources-page">
   <main class="shell">
     <header class="topbar">
-      <a href="/es/" aria-label="Inicio de Sky Fire Laser">
-        <img src="/images/logos/LOGO长方形.png?v=20260412c" alt="Sky Fire Laser">
-      </a>
+      <a href="/es/" class="skyfire-wordmark" aria-label="Inicio de skyfirelaser">skyfirelaser</a>
       <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Alternar navegación" aria-expanded="false" aria-controls="resources-navigation">
         <span></span>
         <span></span>
@@ -506,7 +506,7 @@
         <a href="/es/manufacturing/">Manufactura</a>
         <a href="/es/components/">Componentes</a>
         <a href="/es/applications/">Aplicaciones</a>
-        <a href="/es/resources" class="is-current">Recursos</a>
+        <a href="/es/resources" class="is-current" aria-current="page">Recursos</a>
         <a href="/es/#why-us">Acerca de</a>
         <a href="/es/#contact">Contacto</a>
         <div class="mobile-nav-foot">
@@ -672,7 +672,7 @@
       });
 
       window.addEventListener('resize', function () {
-        if (window.innerWidth > 980) {
+        if (window.innerWidth > 1500) {
           closeMenu();
         }
       });
