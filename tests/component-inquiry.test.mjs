@@ -78,8 +78,8 @@ test('a temporary CMS failure preserves the verified build snapshot', async () =
 });
 
 const arrival = await read('assets/js/quote-arrival.js');
-function arrive(hash, type, navigation = 'navigate') {
-  let top = 11000, resize;
+function arrive(hash, type, navigation = 'navigate', hidden = false) {
+  let top = 11000, resize, timer;
   const listeners = new Map(), moves = [];
   const window = {
     addEventListener(event, fn) { listeners.set(event, fn); },
@@ -87,15 +87,27 @@ function arrive(hash, type, navigation = 'navigate') {
     scrollBy(opts) { moves.push(opts); top -= opts.top; },
     ResizeObserver: class { observe() {} disconnect() {} constructor(callback) { resize = callback; } }
   };
+  const document = {
+    hidden,
+    addEventListener: window.addEventListener,
+    removeEventListener: window.removeEventListener,
+    querySelector: () => ({ getBoundingClientRect: () => ({ top }) })
+  };
   vm.runInNewContext(arrival, {
     location: { hash, search: '?inquiry_type=' + type }, URLSearchParams,
     performance: { getEntriesByType: () => [{ type: navigation }] },
     window, innerHeight: 800, ResizeObserver: window.ResizeObserver,
-    document: { querySelector: () => ({ getBoundingClientRect: () => ({ top }) }) },
+    document,
     requestAnimationFrame(callback) { callback(); }, cancelAnimationFrame() {},
-    setTimeout() {}, clearTimeout() {}
+    setTimeout(fn) { timer = fn; return 1; },
+    clearTimeout() { timer = undefined; }
   });
-  return { moves, listeners, shift() { top -= 1300; resize(); } };
+  return {
+    moves, listeners,
+    expire() { timer?.(); },
+    visibility(value) { document.hidden = value; listeners.get('visibilitychange')?.(); },
+    shift() { top -= 1300; resize(); }
+  };
 }
 
 test('deep-linked quotes align on initial layout and late reflow, then yield to user input', () => {
@@ -114,4 +126,23 @@ test('plain homepage, unrelated anchors and history navigation retain browser po
   for (const args of [['', 'components'], ['#contact', ''], ['#home', 'repair'], ['#contact', 'repair', 'back_forward']]) {
     assert.equal(arrive(...args).moves.length, 0);
   }
+});
+
+test('background quotes wait for a visible frame and stop after the visible grace period', () => {
+  const page = arrive('#contact', 'repair', 'navigate', true);
+  page.shift();
+  page.expire();
+  assert.equal(page.moves.length, 0);
+  page.visibility(false);
+  assert.equal(page.moves[0].top, 9530);
+  page.visibility(true);
+  page.shift();
+  page.expire();
+  assert.equal(page.moves.length, 1);
+  page.visibility(false);
+  assert.equal(page.moves[1].top, -1300);
+  page.expire();
+  page.shift();
+  assert.equal(page.moves.length, 2);
+  assert.equal(page.listeners.size, 0);
 });

@@ -8,26 +8,34 @@
   if (!start) return;
 
   const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin', 'hashchange', 'pagehide'];
-  let frame, observer, stopped = false;
+  let frame, observer, limit, stopped = false;
   function align() {
-    if (stopped || location.hash !== '#contact') return;
+    if (stopped || document.hidden || location.hash !== '#contact') return;
+    if (limit == null) limit = setTimeout(stop, 8000);
     const offset = start.getBoundingClientRect().top - Math.min(170, innerHeight * 0.22);
     if (Math.abs(offset) > 2) window.scrollBy({ top: offset, behavior: 'instant' });
   }
   function schedule() {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(align);
+    if (!stopped && !document.hidden) frame = requestAnimationFrame(align);
+  }
+  function onVisibility() {
+    // Only count time when the visitor can see the form.
+    clearTimeout(limit);
+    limit = undefined;
+    schedule();
   }
   function stop() {
     stopped = true;
     observer?.disconnect();
     cancelAnimationFrame(frame);
+    document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('load', schedule);
     inputs.forEach(name => window.removeEventListener(name, stop, true));
     clearTimeout(limit);
   }
 
-  const limit = setTimeout(stop, 8000);
+  document.addEventListener('visibilitychange', onVisibility);
   inputs.forEach(name => window.addEventListener(name, stop, { capture: true, passive: true }));
   window.addEventListener('load', schedule, { once: true });
   if ('ResizeObserver' in window) {
