@@ -111,7 +111,7 @@ function arrive(hash, type, navigation = 'navigate', hidden = false) {
 }
 
 test('deep-linked quotes align on initial layout and late reflow, then yield to user input', () => {
-  for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin', 'hashchange', 'pagehide']) {
+  for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'input', 'hashchange', 'pagehide']) {
     const page = arrive('#contact', 'components');
     assert.equal(page.moves[0].top, 10830);
     page.shift();
@@ -134,6 +134,7 @@ test('background quotes wait for a visible frame and stop after the visible grac
   page.expire();
   assert.equal(page.moves.length, 0);
   page.visibility(false);
+  page.listeners.get('focusin')?.();
   assert.equal(page.moves[0].top, 9530);
   page.visibility(true);
   page.shift();
@@ -141,8 +142,11 @@ test('background quotes wait for a visible frame and stop after the visible grac
   assert.equal(page.moves.length, 1);
   page.visibility(false);
   assert.equal(page.moves[1].top, -1300);
+  page.listeners.get('focusin')?.();
+  page.shift();
+  assert.equal(page.moves[2].top, -1300);
   page.expire();
   page.shift();
-  assert.equal(page.moves.length, 2);
+  assert.equal(page.moves.length, 3);
   assert.equal(page.listeners.size, 0);
 });

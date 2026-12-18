@@ -7,7 +7,8 @@
   const start = document.querySelector('#contact label[for="rfq-inquiry-type"]');
   if (!start) return;
 
-  const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin', 'hashchange', 'pagehide'];
+  // A background tab can restore focus on activation without any visitor input.
+  const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'input', 'hashchange', 'pagehide'];
   let frame, observer, limit, stopped = false;
   function align() {
     if (stopped || document.hidden || location.hash !== '#contact') return;
