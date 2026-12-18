@@ -104,6 +104,7 @@ function arrive(hash, type, navigation = 'navigate', hidden = false) {
   });
   return {
     moves, listeners,
+    focus(selector) { document.activeElement = { closest: list => list.split(', ').includes(selector) }; },
     expire() { timer?.(); },
     visibility(value) { document.hidden = value; listeners.get('visibilitychange')?.(); },
     shift() { top -= 1300; resize(); }
@@ -149,4 +150,18 @@ test('background quotes wait for a visible frame and stop after the visible grac
   page.shift();
   assert.equal(page.moves.length, 3);
   assert.equal(page.listeners.size, 0);
+});
+
+test('embedded verification and focused controls retain their position on late size changes', () => {
+  for (const target of ['iframe', 'form', 'textarea', 'input', 'select']) {
+    const page = arrive('#contact', 'components');
+    page.focus(target);
+    page.shift();
+    assert.equal(page.moves.length, 1);
+    assert.equal(page.listeners.size, 0);
+  }
+  const returning = arrive('#contact', 'repair', 'navigate', true);
+  returning.focus('body');
+  returning.visibility(false);
+  assert.equal(returning.moves.length, 1);
 });
