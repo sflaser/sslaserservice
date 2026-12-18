@@ -76,3 +76,42 @@ test('a temporary CMS failure preserves the verified build snapshot', async () =
   assert.equal(result.html, '');
   assert.equal(result.node('footer').href, undefined);
 });
+
+const arrival = await read('assets/js/quote-arrival.js');
+function arrive(hash, type, navigation = 'navigate') {
+  let top = 11000, resize;
+  const listeners = new Map(), moves = [];
+  const window = {
+    addEventListener(event, fn) { listeners.set(event, fn); },
+    removeEventListener(event) { listeners.delete(event); },
+    scrollBy(opts) { moves.push(opts); top -= opts.top; },
+    ResizeObserver: class { observe() {} disconnect() {} constructor(callback) { resize = callback; } }
+  };
+  vm.runInNewContext(arrival, {
+    location: { hash, search: '?inquiry_type=' + type }, URLSearchParams,
+    performance: { getEntriesByType: () => [{ type: navigation }] },
+    window, innerHeight: 800, ResizeObserver: window.ResizeObserver,
+    document: { querySelector: () => ({ getBoundingClientRect: () => ({ top }) }) },
+    requestAnimationFrame(callback) { callback(); }, cancelAnimationFrame() {},
+    setTimeout() {}, clearTimeout() {}
+  });
+  return { moves, listeners, shift() { top -= 1300; resize(); } };
+}
+
+test('deep-linked quotes align on initial layout and late reflow, then yield to user input', () => {
+  for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin', 'hashchange', 'pagehide']) {
+    const page = arrive('#contact', 'components');
+    assert.equal(page.moves[0].top, 10830);
+    page.shift();
+    assert.equal(page.moves[1].top, -1300);
+    page.listeners.get(event)();
+    page.shift();
+    assert.equal(page.moves.length, 2);
+    assert.equal(page.listeners.size, 0);
+  }
+});
+test('plain homepage, unrelated anchors and history navigation retain browser positioning', () => {
+  for (const args of [['', 'components'], ['#contact', ''], ['#home', 'repair'], ['#contact', 'repair', 'back_forward']]) {
+    assert.equal(arrive(...args).moves.length, 0);
+  }
+});
