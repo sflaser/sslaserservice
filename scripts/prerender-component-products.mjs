@@ -71,11 +71,13 @@ export function renderProduct(template, product, detail, email) {
   html = replaceOnce(html, /<meta name="robots"[^>]*>/, '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">');
   html = replaceOnce(html, /<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${canonical}">`);
   html = replaceOnce(html, /<body>/, `<body data-prerendered-product="${slug}">`);
-  html = replaceOnce(html, /<p id="product-detail-state"[^>]*>[\s\S]*?<\/p>/, '<p id="product-detail-state" class="detail-state" hidden></p>');
+  html = replaceOnce(html, /<p id="product-detail-state"[^>]*>[\s\S]*?<\/p>/, '<p id="product-detail-state" role="status" class="detail-state" hidden></p>');
   html = replaceOnce(html, /<span id="product-category"[^>]*>[\s\S]*?<\/span>/, `<span id="product-category" class="eyebrow">${escapeHtml(category)}</span>`);
   putText('h1', 'product-title', name);
   putText('p', 'product-summary', overview);
-  const actions = `<a class="btn btn-primary" href="${escapeHtml(quoteHref(name, canonical, email))}">Ask for Quote</a>${brochure ? `<a class="btn btn-outline" href="${escapeHtml(brochure)}" target="_blank" rel="noopener">Download Brochure</a>` : ''}<a class="btn btn-outline" href="/components/#product-catalog">Back to Components</a>`;
+  const formUrl = `/?${new URLSearchParams({ inquiry_type: 'components', model: name, source_page: '/components/product.html' })}#contact`;
+  html = html.replace(/data-component-rfq href="[^"]*"/g, () => `data-component-rfq href="${escapeHtml(formUrl)}"`);
+  const actions = `<a class="btn btn-primary" data-component-rfq href="${escapeHtml(formUrl)}">Request a quote</a><a class="btn btn-outline" href="${escapeHtml(quoteHref(name, canonical, email))}">Email sales</a>${brochure ? `<a class="btn btn-outline" href="${escapeHtml(brochure)}" target="_blank" rel="noopener">Download Brochure</a>` : ''}<a class="btn btn-outline" href="/components/#product-catalog">Back to Components</a>`;
   html = replaceOnce(html, /<div id="product-actions"[^>]*>[\s\S]*?<\/div>/, `<div id="product-actions" class="product-detail-actions">${actions}</div>`);
   html = replaceOnce(html, /<aside id="product-image-wrap"[^>]*>[\s\S]*?<\/aside>/, `<aside id="product-image-wrap" class="panel product-detail-visual"${image ? '' : ' hidden'}><img id="product-image" src="${escapeHtml(image)}" alt="${escapeHtml(name)}"></aside>`);
   for (const [id, items] of [['product-features', detail.features], ['product-applications', detail.applications]]) {
