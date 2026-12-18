@@ -249,8 +249,11 @@
       ? `<a class="btn btn-outline" href="${escapeHtml(product.brochure_url)}" target="_blank" rel="noopener">Download Brochure</a>`
       : '';
 
+    const formUrl = `/?${new URLSearchParams({ inquiry_type: 'components', model: name, source_page: '/components/product.html' })}#contact`;
+    document.querySelectorAll('a[data-component-rfq]').forEach((link) => { link.href = formUrl; });
     actionsEl.innerHTML = `
-      <a class="btn btn-primary" href="${escapeHtml(quoteHref(name))}">Ask for Quote</a>
+      <a class="btn btn-primary" data-component-rfq href="${escapeHtml(formUrl)}">Request a quote</a>
+      <a class="btn btn-outline" href="${escapeHtml(quoteHref(name))}">Email sales</a>
       ${brochureAction}
       <a class="btn btn-outline" href="/components/#product-catalog">Back to Components</a>
     `;
@@ -267,16 +270,32 @@
     setState('');
   }
 
+  // The catalog can contain newly published products outside the build snapshot.
+  // Only replace the loading view after the live lookup is resolved or fails.
+  function showUnavailable(retryable = false) {
+    const heading = retryable ? 'Product details could not load' : 'Component not found';
+    document.title = heading + ' | skyfirelaser';
+    upsertMeta('meta[name="robots"]', { name: 'robots' }, 'noindex,follow');
+    setState('');
+    titleEl.textContent = heading;
+    categoryEl.textContent = 'Components';
+    summaryEl.textContent = retryable
+      ? 'Try refreshing this page, or send the part number and a label photo so we can help identify it.'
+      : 'Browse the catalog or send a part number or label photo so we can help identify the component.';
+    const contact = '/?inquiry_type=components&source_page=%2Fcomponents%2Fproduct.html#contact';
+    document.querySelectorAll('a[data-component-rfq]').forEach((link) => { link.href = contact; });
+    actionsEl.innerHTML = `<a class="btn btn-primary" href="/components/#product-catalog">Browse components</a>
+      <a class="btn btn-outline" data-component-rfq href="${escapeHtml(contact)}">Ask about a component</a>`;
+    document.querySelectorAll('.product-detail-visual, .product-detail-hero ~ section, #product-structured-data').forEach((el) => el.remove());
+  }
+
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest?.('a[data-component-rfq]')) return;
+    window.skyfireTrackEvent?.('rfq_cta_click', { form_name: 'rfq', inquiry_type: 'components' });
+  });
+
   document.addEventListener('DOMContentLoaded', async function () {
-    if (mismatchedPrerender) {
-      upsertMeta('meta[name="robots"]', { name: 'robots' }, 'noindex,follow');
-      setState('This product detail page is not available for the requested product. Please return to the Components catalog.', true);
-      return;
-    }
-    if (!slug) {
-      setState('Missing product slug. Please return to the Components catalog.', true);
-      return;
-    }
+    if (mismatchedPrerender || !slug) return showUnavailable();
 
     try {
       if (!hasPrerenderedProduct) setState('Loading product details...');
@@ -284,7 +303,7 @@
       const detail = detailData[slug] || null;
 
       if (!product && !detail) {
-        setState('This product detail page is not available yet.', true);
+        showUnavailable();
         return;
       }
 
@@ -298,7 +317,7 @@
         return;
       }
 
-      setState(err instanceof Error ? err.message : 'Product details could not be loaded.', true);
+      showUnavailable(true);
     }
   });
 })();

@@ -35,7 +35,7 @@
           <a href="/applications/">Applications</a>
           <a href="/resources">Resources</a>
           <a href="/#why-us">About</a>
-          <a href="/#contact">Contact</a>
+          <a data-component-rfq href="/?inquiry_type=components&amp;source_page=%2Fcomponents%2Fproduct.html#contact">Contact</a>
           <span data-lang-switch class="nav-language"><a href="/components/" class="lang-option is-current" aria-current="true">EN</a> / <a href="/es/components/" class="lang-option">ES</a></span>
         </nav>
         <p class="mobile-nav-foot">Component details, parameter tables, and RFQ paths for passive optical parts and source modules.</p>
@@ -44,12 +44,13 @@
 
     <section class="product-detail-hero">
       <article class="panel product-detail-copy">
-        <p id="product-detail-state" class="detail-state">Loading product details...</p>
+        <p id="product-detail-state" role="status" class="detail-state">Loading product details...</p>
         <span id="product-category" class="eyebrow">Component Details</span>
         <h1 id="product-title">Component product</h1>
         <p id="product-summary">Loading the product overview and specification tables.</p>
         <div id="product-actions" class="product-detail-actions">
           <a class="btn btn-outline" href="/components/#product-catalog">Back to Components</a>
+          <a class="btn btn-outline" data-component-rfq href="/?inquiry_type=components&amp;source_page=%2Fcomponents%2Fproduct.html#contact">Ask about a component</a>
         </div>
       </article>
       <aside id="product-image-wrap" class="panel product-detail-visual" hidden>
@@ -88,7 +89,7 @@
         <strong>skyfirelaser</strong>
         <p>Send the product name, quantity, target configuration, and application context for a faster quotation.</p>
       </div>
-      <div class="footer-links"><a href="/components/">Components</a><a href="mailto:sales3@sflaser.net">Email Technical Sales</a><a href="/#contact">RFQ</a></div>
+      <div class="footer-links"><a href="/components/">Components</a><a href="mailto:sales3@sflaser.net">Email Technical Sales</a><a data-component-rfq href="/?inquiry_type=components&amp;source_page=%2Fcomponents%2Fproduct.html#contact">RFQ</a></div>
     </footer>
   </main>
 
@@ -122,6 +123,6 @@
   </script>
   <script src="/assets/js/cms-config.js?v=20260602-mail1"></script>
   <script src="/assets/js/component-product-details.js?v=20260602-details1"></script>
-  <script src="/assets/js/component-product-detail.js?v=20261030-prerender1"></script>
+  <script src="/assets/js/component-product-detail.js?v=20261218-quote1"></script>
 </body>
 </html>
