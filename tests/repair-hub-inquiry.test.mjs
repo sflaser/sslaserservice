@@ -51,6 +51,9 @@ for (const lang of ['en', 'es']) {
     assert.equal(crumbs.itemListElement[1].item, canonical);
     assert.equal(service.description, web.description);
     assert.ok(hub.includes('name="description" content="' + web.description + '"'));
+    assert.match(hub, /\.mobile-menu-btn\s*\{\s*flex-direction:\s*column;/);
+    assert.match(hub, /aria-controls="page-nav"/);
+    assert.ok(hub.includes('id="page-nav"'));
     assert.doesNotMatch(hub, /SS Laser Service|Secciones publicadas|LOGO长方形/);
   });
 
